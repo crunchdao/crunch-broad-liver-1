@@ -53,6 +53,7 @@ from crunch_broad_liver_1.embedding import DinoEmbedder
 from crunch_broad_liver_1.feature_extraction import FeatureExtractorPool
 
 # images: uint16 [N, 2, 256, 256], in counts; masks: bool [N, 256, 256]
+# the pool comes first: its processes must start before a model is loaded on the GPU
 with FeatureExtractorPool("data/feature-models") as feature_extractor:
     embedder = DinoEmbedder("data/dinov2-small", device="cuda")
 
@@ -78,8 +79,7 @@ with PredictionFilesWriter("prediction", infer_dataset) as prediction_writer:
 
 The writer checks every argument, sets the pixels outside the cell to 0, and fails if a cell is missing. `infer_dataset` can be any object with `cell_ids` and `cell_mask(cell_id)`.
 
-<details>
-<summary><b>Want to do it manually?</b></summary>
+### Want to do it manually?
 
 The files need no particular tool:
 
@@ -119,8 +119,6 @@ features.to_parquet("prediction/prediction_features.parquet", index=False)
 ```
 
 Once extracted, an image can be read back with `tifffile.imread(gzip.open(path, "rb"))`.
-
-</details>
 
 ## Score it locally
 
