@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crunch-broad-liver-1"
+version = "0.1.0"
+description = "Types, prediction files, features and local scoring of the Metabolic Liver Disease ML Competition, Part 1"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "CrunchDAO" }]
+keywords = ["crunchdao", "crunch", "broad-liver-1"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
+dependencies = [
+    "matplotlib",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "pyarrow",
+    "tifffile>=2023.7.10",
+    "torch>=2.0",
+    "tqdm",
+    "transformers>=4.40",
+]
+
+[project.optional-dependencies]
+# vigra and fastfilters are not on PyPI: see "Install" in README.md
+feature-extraction = [
+    "fastfilters==0.3.post5",
+    "h5py",
+    "scikit-image>=0.22",
+    "scipy>=1.10",
+    "vigra==1.12.3",
+]
+
+[project.urls]
+Homepage = "https://hub.crunchdao.com/competitions/broad-liver-1"
+Documentation = "https://docs.crunchdao.com/competitions/competitions/broad-liver/crunch-1"
+
+[dependency-groups]
+dev = ["build", "pandas-stubs", "pyright", "pytest", "scipy-stubs"]
+
+[tool.setuptools.packages.find]
+include = ["crunch_broad_liver_1*"]
+
+[tool.setuptools.package-data]
+crunch_broad_liver_1 = ["py.typed"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.10"
+include = ["crunch_broad_liver_1", "tests"]
+stubPath = "typings"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
