@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping, Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generic, Protocol, TypeAlias, TypeVar, Union
 
 import numpy as np
@@ -77,6 +78,9 @@ class CellDataset(Dataset[CellType_co], ABC):
     can be given to a PyTorch `DataLoader`, with or without workers: the batches are the same objects, with stacked
     tensors. To read the data your own way, subclass this class: the rest of the package accepts it.
     """
+
+    wells_directory: Path
+    """The directory of the wells files, to read them yourself, also in the cloud. A dataset of your own can leave it out."""
 
     @property
     @abstractmethod

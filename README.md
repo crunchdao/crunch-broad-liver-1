@@ -55,7 +55,7 @@ def train(dataset: CellDataset[TrainingCell], model_directory_path: str) -> None
 def infer(dataset: CellDataset[Cell], prediction_writer: PredictionWriter, model_directory_path: str) -> None: ...
 ```
 
-A dataset of your own works with the rest of the package if it has the same attributes: subclass `CellDataset` to be told which ones are missing.
+A dataset of your own works with the rest of the package if it has the same attributes: subclass `CellDataset` to be told which ones are missing. Its cells can be any objects with the attributes of `Cell` or `TrainingCell`: a `NamedTuple` is a good choice, because a PyTorch `DataLoader` can stack it. `dataset.wells_directory` is where the wells files are, also in the cloud.
 
 ## Embed and measure your predictions
 
