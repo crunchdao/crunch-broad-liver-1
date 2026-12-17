@@ -124,8 +124,17 @@ def test_an_empty_cell_has_missing_features(extractor: FeatureExtractor) -> None
     assert np.isnan(features["NucLipid_AreaFrac"])  # no nucleus
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="no fork on Windows")
-def test_a_pool_measures_the_same(extractor: FeatureExtractor, models_directory: Path) -> None:
+@pytest.mark.parametrize("start_method", ["fork", "spawn"])  # Linux, then Mac and Windows
+def test_a_pool_measures_the_same(
+    extractor: FeatureExtractor,
+    models_directory: Path,
+    start_method: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    if start_method == "fork" and sys.platform == "win32":
+        pytest.skip("no fork on Windows")
+
+    monkeypatch.setattr("crunch_broad_liver_1.feature_extraction._pool._START_METHOD", start_method)
     image, cell_mask, nucleus_mask = make_cell()
     images = np.stack([image, image[:, ::-1], image])
     cell_masks, nucleus_masks = np.stack([cell_mask] * 3), np.stack([nucleus_mask] * 3)
@@ -143,7 +152,7 @@ def test_decimal_images_are_refused(extractor: FeatureExtractor) -> None:
     with pytest.raises(TypeError, match="expected raw counts"):
         extractor.measure(decimals, cell_mask, nucleus_mask)
 
-@pytest.mark.skipif(sys.platform == "win32", reason="no fork on Windows")
+
 def test_a_pool_refuses_a_wrong_path(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="lipid-droplets.ilp"):
         FeatureExtractorPool(tmp_path)

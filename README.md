@@ -15,14 +15,25 @@ Using it is optional: the [competition documentation](https://docs.crunchdao.com
 pip install crunch-broad-liver-1
 ```
 
-Measuring the handcrafted features needs two more packages that are not on PyPI. CrunchDAO [builds them](https://github.com/crunchdao/unofficial-wheels/tree/master/packages), for Linux only (Colab and Kaggle work; on Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install)):
+Measuring the handcrafted features needs two more packages, `vigra` and `fastfilters`, that are not on PyPI. The rest works without them.
+
+**On Linux** (Colab and Kaggle included), use [CrunchDAO's builds](https://github.com/crunchdao/unofficial-wheels/tree/master/packages):
 
 ```bash
 pip install --no-deps --index-url https://wheels.crunchdao.com/simple vigra==1.12.3 fastfilters==0.3.post5
 pip install crunch-broad-liver-1[feature-extraction]
 ```
 
-In a code submission, the comment tells the platform to install the extra:
+**On Mac and Windows**, use [conda](https://docs.conda.io/), with Python 3.11 to 3.13. Install the package without its extra:
+
+```bash
+conda install -c conda-forge -c ilastik-forge vigra=1.12.3 fastfilters=0.3.post5 h5py scikit-image scipy
+pip install crunch-broad-liver-1
+```
+
+On Windows, the Linux way also works in [WSL](https://learn.microsoft.com/windows/wsl/install).
+
+In a code submission from a notebook, the comment tells the platform to install the extra:
 
 ```python
 import crunch_broad_liver_1  # [feature-extraction]

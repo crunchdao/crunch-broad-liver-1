@@ -1,5 +1,6 @@
 import multiprocessing
 import os
+import sys
 from functools import lru_cache
 from itertools import repeat
 from types import TracebackType
@@ -10,6 +11,10 @@ from crunch_broad_liver_1.feature_extraction._extractor import FeatureExtractor
 from crunch_broad_liver_1._interface import BoolArray, CountArray, Float64Array
 
 
+# the memory is shared with "fork", but only Linux supports it well
+_START_METHOD = "fork" if sys.platform == "linux" else "spawn"
+
+
 class FeatureExtractorPool:
     """Measures the features of many cells with several processes, half the logical cores by default: more of them slow
     each other down.
@@ -17,14 +22,15 @@ class FeatureExtractorPool:
         with FeatureExtractorPool(feature_models_directory_path) as feature_extractor:
             features = feature_extractor.measure(images, cell_masks, nucleus_masks)
 
-    Create it before loading a model on the GPU: its processes start as copies of the current one.
+    Create it before loading a model on the GPU: on Linux, its processes start as copies of the current one. On Mac and
+    Windows, a script must create it under `if __name__ == "__main__":` (a notebook does not need to).
     """
 
     def __init__(self, feature_models_directory_path: str | os.PathLike[str], processes: int | None = None) -> None:
         self._path = os.fspath(feature_models_directory_path)
-        _load_extractor(self._path)  # before the processes start, so they share it and a wrong path fails here
+        _load_extractor(self._path)  # before the processes start, so that a wrong path fails here, and that they share it on Linux
 
-        self._pool = multiprocessing.get_context("fork").Pool(processes or max(1, (os.cpu_count() or 1) // 2))
+        self._pool = multiprocessing.get_context(_START_METHOD).Pool(processes or max(1, (os.cpu_count() or 1) // 2))
 
     def __enter__(self) -> "FeatureExtractorPool":
         return self

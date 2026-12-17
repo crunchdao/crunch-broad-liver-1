@@ -23,6 +23,8 @@ It is left out on purpose: after the model, it is the first thing participants a
 
 They are not on PyPI, and a package cannot tell pip to look in another index. CrunchDAO's builds are at `wheels.crunchdao.com`, and their [source code](https://github.com/crunchdao/unofficial-wheels/tree/master/packages) is on GitHub. The platform knows them, so a submission only needs the `feature-extraction` extra.
 
+conda has both for Mac and Windows, but without the metadata of pip: with the extra, pip would look for them on PyPI and fail. Hence the installation without it.
+
 ## What is public
 
 What `crunch_broad_liver_1` exports, and the modules without a leading underscore. Those stay separate because of what they load: PyTorch and Transformers (`embedding`, `scoring`), matplotlib (`plots`), vigra and fastfilters (`feature_extraction`).
