@@ -21,7 +21,8 @@ _IMAGENET_STD = (0.229, 0.224, 0.225)
 class DinoEmbedder:
     """Embeds predicted crops exactly as the scorer embeds the real ones.
 
-    `dino_directory_path` is the `dinov2-small` directory of the data, given to `train()` and `infer()`.
+    `dino_directory_path` is the `dinov2-small` directory of the data: `train()` and `infer()` receive it if they have a
+    parameter with that name. No gradient goes through this class, so it cannot be used in a loss.
     """
 
     def __init__(self, dino_directory_path: str | os.PathLike[str], device: str = "cpu") -> None:

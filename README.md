@@ -39,6 +39,8 @@ In a code submission from a notebook, the comment tells the platform to install 
 import crunch_broad_liver_1  # [feature-extraction]
 ```
 
+In a script, write it in `requirements.txt` instead: `crunch-broad-liver-1[feature-extraction]`.
+
 ## Read the data
 
 How you read the data is yours to change, so this package does not do it. In the quickstarter, `crunch_tools.load_data()` gives the datasets that `train()` and `infer()` receive, and one cell shows how to cut a crop from a wells file yourself.
@@ -72,7 +74,7 @@ with FeatureExtractorPool("data/feature-models") as feature_extractor:
     features = feature_extractor.measure(images, cell_masks, nucleus_masks)  # [N, 23]
 ```
 
-Measuring a cell takes about a quarter of a second per process.
+The images and the masks are NumPy arrays, not tensors. Measuring a cell takes about a quarter of a second per process. On Mac and Windows, a script must do this under `if __name__ == "__main__":`, because of the pool; a notebook does not need to.
 
 Both directories are in the competition data, not in this package: the rules of the competition apply to them. In a code submission, use the paths that `infer()` receives, `dino_directory_path` and `feature_models_directory_path`.
 
@@ -97,12 +99,15 @@ The files need no particular tool:
 ```python
 import gzip
 import io
+import os
 import tarfile
 
 import pandas
 import tifffile
 
 from crunch_broad_liver_1 import FEATURE_NAMES  # or the columns of data/train/features.parquet, after cell_id
+
+os.makedirs("prediction", exist_ok=True)
 
 # the images, 0 outside each cell
 with tarfile.open("prediction/prediction_images.tar", "w") as tar:
@@ -131,22 +136,27 @@ features.to_parquet("prediction/prediction_features.parquet", index=False)
 
 Once extracted, an image can be read back with `tifffile.imread(gzip.open(path, "rb"))`.
 
+To submit them, add your [`Method description.md`](https://docs.crunchdao.com/competitions/competitions/broad-liver/crunch-1#method-description) to the same directory.
+
 ## Score it locally
 
 Run a local test with `LOCAL_TEST_PERCENT` above 0, so `infer()` predicts training cells that `train()` did not see. Then, with the dataset of the training cells:
 
 ```python
 from crunch_broad_liver_1 import PredictionFiles
+from crunch_broad_liver_1.embedding import DinoEmbedder
 from crunch_broad_liver_1.scoring import LocalScorer
 
 prediction = PredictionFiles("prediction")
 scorer = LocalScorer(train_dataset, prediction.cell_ids)
 
 scorer.score_files(prediction).to_series()
+
+embedder = DinoEmbedder("data/dinov2-small")
 scorer.score_condition_means(embedder).to_series()  # the simplest prediction, to compare
 ```
 
-The scores are close to the leaderboard's, not identical: the platform's fixed references are estimated here on your training cells.
+The scores are close to the leaderboard's, not identical: the platform's fixed references are estimated here on your training cells, and the cells kept aside are at the top of the wells, while the leaderboards use full-height columns.
 
 ## Credits
 

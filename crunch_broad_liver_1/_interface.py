@@ -50,7 +50,7 @@ class Cell(Protocol):
 
     @property
     def nucleus_mask(self) -> BoolArray:
-        """[256, 256]: the pixels of its nucleus."""
+        """[256, 256]: the pixels of the cell that belong to a nucleus."""
         ...
 
 
@@ -75,7 +75,7 @@ class CellDataset(Dataset[CellType_co], ABC):
     """The training cells (`CellDataset[TrainingCell]`) or the cells to infer (`CellDataset[Cell]`).
 
     The platform's datasets cut the crops from the wells files when a cell is read, so they hold no image in memory. They
-    can be given to a PyTorch `DataLoader`, with or without workers: the batches are the same objects, with stacked
+    can be given to a PyTorch `DataLoader`, also with workers on Linux: the batches are the same objects, with stacked
     tensors. To read the data your own way, subclass this class: the rest of the package accepts it.
     """
 
