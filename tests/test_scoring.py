@@ -5,6 +5,7 @@ import pytest
 
 from crunch_broad_liver_1 import (
     FEATURE_NAMES,
+    FEATURE_NAMES_PER_CHANNEL,
     TARGET_CHANNEL_NAMES,
     ZERO_IF_MISSING,
     Cell,
@@ -114,3 +115,17 @@ def test_the_features_that_count_as_0_when_missing() -> None:
     # the rule of the scorer: any name that starts so
     prefixes = ("Thr_LD_", "LD_Area", "Unmix_LD_", "NucLipid")
     assert ZERO_IF_MISSING == {name for name in FEATURE_NAMES if name.startswith(prefixes)}
+
+
+def test_a_real_cell_without_any_feature_is_left_out(train_dataset: CellDataset[TrainingCell], scorer: LocalScorer) -> None:
+    def read_images(rows: slice) -> CountArray:
+        return np.full((len(scorer.cell_ids[rows]), 2, 256, 256), 1000, np.uint16)
+
+    embeddings = np.stack([train_dataset.embeddings[name][::2] for name in TARGET_CHANNEL_NAMES], axis=1)
+    features = train_dataset.features.to_numpy(np.float64)[::2]
+    complete = scorer.score(read_images, embeddings, features)
+    scorer._features = scorer._features.copy()
+    scorer._features[0, len(FEATURE_NAMES_PER_CHANNEL["BODIPY"]):] = np.nan
+
+    assert complete.feature_cosine == pytest.approx(1)
+    assert scorer.score(read_images, embeddings, features).feature_cosine == pytest.approx(1)

@@ -275,10 +275,14 @@ class LocalScorer:
     ) -> list[float]:
         """The mean over the cells of the five scores of `Scores`, in the same order."""
         indices, standardize = _feature_indices(name), self._standardizers[name]
+        real_features = standardize(self._features[:, indices])
+        feature_scores = cosine_per_cell(standardize(features[:, indices]), real_features)
+        feature_scores[~real_features.any(axis=1)] = np.nan  # none could be measured on the real cell: left out, as the platform does
+
         per_cell = [
             *(np.concatenate(parts) for parts in zip(*pixel_scores)),
             cosine_per_cell(embeddings, self._dataset.embeddings[name][self._positions], self._mean_embeddings[name]),
-            cosine_per_cell(standardize(features[:, indices]), standardize(self._features[:, indices])),
+            feature_scores,
         ]
         return [float(np.nanmean(values)) for values in per_cell]
 
