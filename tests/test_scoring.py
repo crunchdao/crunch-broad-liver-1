@@ -3,7 +3,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from crunch_broad_liver_1 import FEATURE_NAMES, TARGET_CHANNEL_NAMES, Cell, CellDataset, TrainingCell
+from crunch_broad_liver_1 import (
+    FEATURE_NAMES,
+    TARGET_CHANNEL_NAMES,
+    ZERO_IF_MISSING,
+    Cell,
+    CellDataset,
+    TrainingCell,
+)
 from crunch_broad_liver_1.embedding import DinoEmbedder
 from crunch_broad_liver_1._interface import CountArray
 from crunch_broad_liver_1.scoring import (
@@ -101,3 +108,9 @@ def test_the_two_scores_are_means() -> None:
     scores = Scores(mae_score=0.1, rmse_score=0.2, cosine_score=0.6, dino_centred=0.5, feature_cosine=0.1)
     assert scores.pixel_score == pytest.approx(0.3) and scores.embedding_score == pytest.approx(0.3)
     assert len(FEATURE_NAMES) == 23
+
+
+def test_the_features_that_count_as_0_when_missing() -> None:
+    # the rule of the scorer: any name that starts so
+    prefixes = ("Thr_LD_", "LD_Area", "Unmix_LD_", "NucLipid")
+    assert ZERO_IF_MISSING == {name for name in FEATURE_NAMES if name.startswith(prefixes)}

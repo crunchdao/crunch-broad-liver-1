@@ -60,3 +60,13 @@ FEATURE_NAMES = (
     *FEATURE_NAMES_PER_CHANNEL["BODIPY"],
     *FEATURE_NAMES_PER_CHANNEL["MitoTracker"],
 )
+
+# a missing value (NaN) counts as 0 for these features: no droplet was found. For the others, it counts as the median
+ZERO_IF_MISSING = frozenset({
+    "Unmix_LD_AreaFractionCyto",
+    "Thr_LD_MeanArea_um2",
+    "LD_Area_um2_p90",
+    "Unmix_LD_LargeAreaFraction",
+    "Thr_LD_Count",
+    "NucLipid_AreaFrac",
+})

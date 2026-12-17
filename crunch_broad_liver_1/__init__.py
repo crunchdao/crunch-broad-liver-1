@@ -6,6 +6,7 @@ from crunch_broad_liver_1._constants import (
     FEATURE_NAMES_PER_CHANNEL,
     INPUT_CHANNEL_NAMES,
     TARGET_CHANNEL_NAMES,
+    ZERO_IF_MISSING,
     TargetChannelName,
 )
 from crunch_broad_liver_1._interface import Cell, CellDataset, CellMasks, PredictionWriter, TrainingCell
@@ -19,6 +20,7 @@ __all__ = [
     "FEATURE_NAMES_PER_CHANNEL",
     "INPUT_CHANNEL_NAMES",
     "TARGET_CHANNEL_NAMES",
+    "ZERO_IF_MISSING",
     "Cell",
     "CellDataset",
     "CellMasks",

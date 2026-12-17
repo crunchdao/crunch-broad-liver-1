@@ -145,7 +145,8 @@ class PredictionWriter(Protocol):
         - `embedding`: [2, 384], the DINOv2 embeddings of the predicted channels, or {"BODIPY": [384], "MitoTracker":
           [384]}. Finite numbers only.
         - `features`: [23], in the order of `FEATURE_NAMES`, or {feature name: value} (a dictionary or a
-          `Series`). NaN counts as the median; infinite values are refused.
+          `Series`). NaN counts as 0 for the 6 features of `ZERO_IF_MISSING` (no droplet), and as the median for the
+          others. Infinite values are refused.
 
         Raises `KeyError` for a cell that is not to infer, and `ValueError` for a cell written twice or a wrong shape.
         """

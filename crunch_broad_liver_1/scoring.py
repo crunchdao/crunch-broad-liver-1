@@ -19,6 +19,7 @@ from crunch_broad_liver_1._constants import (
     FEATURE_NAMES_PER_CHANNEL,
     MAXIMUM_COUNT,
     TARGET_CHANNEL_NAMES,
+    ZERO_IF_MISSING,
     TargetChannelName,
 )
 from crunch_broad_liver_1.embedding import DinoEmbedder
@@ -35,7 +36,6 @@ from crunch_broad_liver_1._interface import (
 from crunch_broad_liver_1._prediction import PredictionFiles
 
 _CHUNK_SIZE = 128  # cells read and scored at a time
-_ZERO_IF_MISSING = ("Thr_LD_", "LD_Area", "Unmix_LD_", "NucLipid")  # no droplet means 0
 
 ReadImages: TypeAlias = Callable[[slice], CountArray]
 
@@ -129,11 +129,11 @@ def cosine_per_cell(
 
 class Standardizer:
     """The scorer's feature transform, fitted on reference cells: a skewed feature is taken as log(x + offset), then
-    every feature becomes a robust z-score (median, 1.4826 x MAD) clipped to [-8, 8]. A missing value counts as the
-    median."""
+    every feature becomes a robust z-score (median, 1.4826 x MAD) clipped to [-8, 8]. A missing value counts as 0
+    for the features of `ZERO_IF_MISSING`, as the median for the others. So does a value too negative for the logarithm."""
 
     def __init__(self, features: Float64Array, names: Sequence[str]) -> None:
-        self._is_zero_if_missing = np.array([name.startswith(_ZERO_IF_MISSING) for name in names])
+        self._is_zero_if_missing = np.array([name in ZERO_IF_MISSING for name in names])
 
         filled = self._fill(features)
         self._offsets = [_log_offset(column[np.isfinite(column)]) for column in filled.T]
