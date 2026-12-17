@@ -96,6 +96,10 @@ def test_every_form_gives_the_same_prediction(
     ({"image": np.zeros((2, 128, 128))}, ValueError, "image of shape"),
     ({"image": np.zeros((2, CROP_SIZE, CROP_SIZE), np.int32)}, TypeError, "image of type int32"),
     ({"image": np.full((2, CROP_SIZE, CROP_SIZE), np.nan)}, ValueError, "image contains NaN"),
+    ({"image": np.full((2, CROP_SIZE, CROP_SIZE), 900.0)}, ValueError, "from 900 to 900.*raw counts"),
+    ({"image": np.full((2, CROP_SIZE, CROP_SIZE), -3.0)}, ValueError, "from -3 to -3"),
+    ({"image": np.full((2, CROP_SIZE, CROP_SIZE), 0.02 / 65535)}, ValueError, "65535 twice"),
+    ({"image": np.ones((2, CROP_SIZE, CROP_SIZE), np.uint16)}, ValueError, "only 0 and 1"),
     ({"embedding": np.zeros(768)}, ValueError, "embedding of shape"),
     ({"embedding": np.full((2, EMBEDDING_SIZE), np.nan)}, ValueError, "embedding contains NaN"),
     ({"embedding": {"BODIPY": np.zeros(EMBEDDING_SIZE)}}, ValueError, "embedding keys"),
@@ -161,6 +165,28 @@ def test_the_cell_ids_and_the_masks_are_enough(tmp_path: Path, prediction: Predi
     inside, outside = PredictionFiles(tmp_path).read_images(["a", "b"])
     np.testing.assert_array_equal(inside, prediction.image)
     assert not outside.any()
+
+
+@pytest.mark.parametrize("value", [-0.1, 0.0, 1.0, 1.2])
+def test_a_model_can_go_a_little_out_of_range(tmp_path: Path, prediction: Prediction, value: float) -> None:
+    class Masks:
+        cell_ids = ("a", "b")
+
+        def cell_mask(self, key: str) -> BoolArray:
+            mask = np.zeros((CROP_SIZE, CROP_SIZE), np.bool_)
+            mask[50:90, 50:90] = True
+            return mask
+
+    image = np.full((2, CROP_SIZE, CROP_SIZE), value)
+    image[:, 0, 0] = np.nan  # outside the cell: not checked
+    image[:, 60, 60:63] = 5  # a few stray pixels are clipped
+    with PredictionFilesWriter(tmp_path, Masks()) as writer:
+        writer.write("a", image, prediction.embedding, prediction.features)
+        writer.write("b", *prediction)
+
+    written = PredictionFiles(tmp_path).read_images(["a"])[0]
+    assert (written[:, 50:60, 50:90] == round(min(max(value, 0), 1) * 65535)).all()
+    assert (written[:, 60, 60:63] == 65535).all() and written[:, 0, 0].max() == 0
 
 
 def test_the_temporary_files_are_compressed(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:

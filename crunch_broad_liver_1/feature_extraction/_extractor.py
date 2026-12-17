@@ -7,6 +7,7 @@ from scipy import ndimage
 from skimage import measure, morphology
 from skimage.filters import gaussian
 
+from crunch_broad_liver_1._units import check_counts
 from crunch_broad_liver_1._constants import FEATURE_NAMES, MAXIMUM_COUNT
 from crunch_broad_liver_1.feature_extraction._granularity import granularity
 from crunch_broad_liver_1.feature_extraction._pixel_classifier import PixelClassifier
@@ -36,7 +37,7 @@ class FeatureExtractor:
         self._mitochondria_classifier = PixelClassifier(directory / "mitochondria.ilp")
 
     def measure(self, image: CountArray, cell_mask: BoolArray, nucleus_mask: BoolArray) -> Float64Array:
-        """image: [2, 256, 256] counts (BODIPY, MitoTracker), masks: [256, 256] -> [23], in the order of
+        """image: [2, 256, 256] raw counts (uint16; BODIPY, MitoTracker), masks: [256, 256] -> [23], in the order of
         `FEATURE_NAMES`; NaN for a feature that cannot be measured."""
         bodipy, mitotracker = _fill_outside(image, cell_mask)
         nucleus = nucleus_mask & cell_mask
@@ -154,6 +155,7 @@ class FeatureExtractor:
 
 def _fill_outside(image: CountArray, cell: BoolArray) -> Float32Array:
     """Gives every pixel outside the cell the value of the nearest pixel inside, so the filters see no edge there."""
+    check_counts(image)
     nearest = cast(IntArray, ndimage.distance_transform_edt(~cell, return_distances=False, return_indices=True))
     rows, columns = nearest
     return image.astype(np.float32)[:, rows, columns]

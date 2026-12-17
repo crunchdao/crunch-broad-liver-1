@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -135,6 +136,12 @@ def test_a_pool_measures_the_same(extractor: FeatureExtractor, models_directory:
     expected = [extractor.measure(*arguments) for arguments in zip(images, cell_masks, nucleus_masks)]
     np.testing.assert_array_equal(features, np.stack(expected))
 
+
+def test_decimal_images_are_refused(extractor: FeatureExtractor) -> None:
+    image, cell_mask, nucleus_mask = make_cell()
+    decimals: Any = image / 65535
+    with pytest.raises(TypeError, match="expected raw counts"):
+        extractor.measure(decimals, cell_mask, nucleus_mask)
 
 @pytest.mark.skipif(sys.platform == "win32", reason="no fork on Windows")
 def test_a_pool_refuses_a_wrong_path(tmp_path: Path) -> None:

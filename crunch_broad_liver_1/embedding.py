@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Any, cast
 
 import numpy as np
-import numpy.typing as npt
 import torch
 import torch.nn.functional as F
 import transformers
 
+from crunch_broad_liver_1._units import check_counts
 from crunch_broad_liver_1._constants import TARGET_CHANNEL_NAMES, TargetChannelName
-from crunch_broad_liver_1._interface import BoolArray, Float32Array
+from crunch_broad_liver_1._interface import BoolArray, CountArray, Float32Array
 
 _IMAGE_SIZE = 224
 _IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -37,12 +37,13 @@ class DinoEmbedder:
 
     def embed(
         self,
-        crops: npt.NDArray[Any],
+        crops: CountArray,
         cell_masks: BoolArray,
         channel_name: TargetChannelName,
         batch_size: int = 256,
     ) -> Float32Array:
-        """[N, 256, 256] counts of one channel -> [N, 384]"""
+        """[N, 256, 256] raw counts (uint16) of one channel -> [N, 384]"""
+        check_counts(crops)
         return np.concatenate([
             self._embed_batch(crops[start:start + batch_size], cell_masks[start:start + batch_size], channel_name)
             for start in range(0, len(crops), batch_size)
@@ -50,14 +51,14 @@ class DinoEmbedder:
 
     def embed_targets(
         self,
-        images: npt.NDArray[Any],
+        images: CountArray,
         cell_masks: BoolArray,
         channel_names: Sequence[TargetChannelName] = TARGET_CHANNEL_NAMES,
     ) -> Float32Array:
-        """[N, 2, 256, 256] counts, BODIPY then MitoTracker -> [N, 2, 384], as `PredictionWriter.write()` takes them"""
+        """[N, 2, 256, 256] raw counts (uint16), BODIPY then MitoTracker -> [N, 2, 384], as `PredictionWriter.write()` takes them"""
         return np.stack([self.embed(images[:, index], cell_masks, name) for index, name in enumerate(channel_names)], axis=1)
 
-    def _embed_batch(self, crops: npt.NDArray[Any], cell_masks: BoolArray, channel_name: TargetChannelName) -> Float32Array:
+    def _embed_batch(self, crops: CountArray, cell_masks: BoolArray, channel_name: TargetChannelName) -> Float32Array:
         low, high = self._limits[channel_name]
 
         with torch.no_grad():

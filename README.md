@@ -77,7 +77,7 @@ with PredictionFilesWriter("prediction", infer_dataset) as prediction_writer:
         prediction_writer.write(cell.cell_id, image, embedding, features)
 ```
 
-The writer checks every argument, sets the pixels outside the cell to 0, and fails if a cell is missing. `infer_dataset` can be any object with `cell_ids` and `cell_mask(cell_id)`.
+The writer checks every argument, sets the pixels outside the cell to 0, and fails if a cell is missing. It also refuses images that are clearly in the wrong unit: decimal numbers must be in counts / 65535, and whole numbers must be raw counts (`uint16`). `infer_dataset` can be any object with `cell_ids` and `cell_mask(cell_id)`.
 
 ### Want to do it manually?
 

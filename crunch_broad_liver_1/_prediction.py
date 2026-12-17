@@ -14,8 +14,9 @@ import numpy.typing as npt
 import pandas as pd
 import tifffile
 
+from crunch_broad_liver_1._units import check_counts, check_decimals
 from crunch_broad_liver_1._constants import CROP_SIZE, EMBEDDING_SIZE, FEATURE_NAMES, MAXIMUM_COUNT, TARGET_CHANNEL_NAMES
-from crunch_broad_liver_1._interface import ArrayOrTensor, CellMasks, CountArray, Float32Array, Float64Array
+from crunch_broad_liver_1._interface import ArrayOrTensor, BoolArray, CellMasks, CountArray, Float32Array, Float64Array
 
 if TYPE_CHECKING:
     import torch
@@ -80,7 +81,7 @@ class PredictionFilesWriter:
             raise KeyError(f"cell {cell_id!r} is not one of the cells to infer")
 
         # everything is checked before the first file is created, so an invalid call leaves nothing behind
-        counts = _to_counts(image) * self._dataset.cell_mask(cell_id)
+        counts = _to_counts(image, self._dataset.cell_mask(cell_id))
         numbers = np.concatenate([_to_embedding(embedding).ravel(), _to_features(features)])
 
         try:
@@ -167,18 +168,21 @@ def _to_numpy(value: ArrayOrTensor | Sequence[float]) -> npt.NDArray[Any]:
     return np.asarray(value)
 
 
-def _to_counts(image: ArrayOrTensor) -> CountArray:
+def _to_counts(image: ArrayOrTensor, cell_mask: BoolArray) -> CountArray:
+    """The counts inside the cell, 0 outside. Only the cell is checked: the rest is not scored."""
     array = _to_numpy(image)
     if array.shape != _IMAGE_SHAPE:
         raise ValueError(f"image of shape {array.shape}, expected {_IMAGE_SHAPE}")
     if array.dtype == np.uint16:
-        return array
+        check_counts(array[:, cell_mask])
+        return cast(CountArray, array * cell_mask)
     if not np.issubdtype(array.dtype, np.floating):
         raise TypeError(f"image of type {array.dtype}: expected floats (counts / 65535) or uint16 counts")
-    if not np.isfinite(array).all():
-        raise ValueError("image contains NaN or infinite values")
+    if not np.isfinite(array[:, cell_mask]).all():
+        raise ValueError("image contains NaN or infinite values inside the cell")
 
-    return np.round(np.clip(array, 0, 1) * MAXIMUM_COUNT).astype(np.uint16)
+    check_decimals(array[:, cell_mask])
+    return np.round(np.clip(np.where(cell_mask, array, 0), 0, 1) * MAXIMUM_COUNT).astype(np.uint16)
 
 
 def _to_embedding(embedding: ArrayOrTensor | Mapping[str, ArrayOrTensor]) -> Float64Array:

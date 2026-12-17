@@ -148,6 +148,7 @@ class PredictionWriter(Protocol):
           `Series`). NaN counts as 0 for the 6 features of `ZERO_IF_MISSING` (no droplet), and as the median for the
           others. Infinite values are refused.
 
-        Raises `KeyError` for a cell that is not to infer, and `ValueError` for a cell written twice or a wrong shape.
+        Raises `KeyError` for a cell that is not to infer, and `ValueError` or `TypeError` for a cell written twice, a wrong
+        shape or a wrong unit.
         """
         ...

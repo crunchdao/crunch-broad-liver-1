@@ -1,6 +1,8 @@
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pytest
 
 from crunch_broad_liver_1 import CROP_SIZE, EMBEDDING_SIZE
 from crunch_broad_liver_1.embedding import DinoEmbedder
@@ -26,3 +28,9 @@ def test_only_the_cell_counts(dino_directory_path: Path) -> None:
         embedder.embed(IMAGES[:, 0], MASKS, "BODIPY"),
         embedder.embed(IMAGES[:, 0] * MASKS, MASKS, "BODIPY"),
     )
+
+
+def test_decimal_images_are_refused(dino_directory_path: Path) -> None:
+    decimals: Any = IMAGES / 65535
+    with pytest.raises(TypeError, match="expected raw counts"):
+        DinoEmbedder(dino_directory_path).embed_targets(decimals, MASKS)
