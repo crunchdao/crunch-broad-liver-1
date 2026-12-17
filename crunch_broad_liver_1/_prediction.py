@@ -5,7 +5,6 @@ import shutil
 import tarfile
 import tempfile
 from collections.abc import Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, cast
@@ -30,7 +29,6 @@ EMBEDDING_COLUMNS = tuple(f"{name}_{index}" for name in TARGET_CHANNEL_NAMES for
 _IMAGE_SHAPE = (len(TARGET_CHANNEL_NAMES), CROP_SIZE, CROP_SIZE)
 _EMBEDDING_SHAPE = (len(TARGET_CHANNEL_NAMES), EMBEDDING_SIZE)
 _IMAGE_SUFFIX = ".tif.gz"
-_PACKED_AT_ONCE = 256  # bounds the memory
 
 
 class PredictionFilesWriter:
@@ -46,12 +44,11 @@ class PredictionFilesWriter:
     `dataset` is the dataset of the cells to infer, or any object with its `cell_ids` and `cell_mask(cell_id)`.
     """
 
-    def __init__(self, directory: str | os.PathLike[str], dataset: CellMasks, threads: int = 4) -> None:
+    def __init__(self, directory: str | os.PathLike[str], dataset: CellMasks) -> None:
         self.directory = Path(directory)
         self._dataset = dataset
         self._cell_ids = sorted(dataset.cell_ids)
         self._expected = frozenset(self._cell_ids)
-        self._threads = threads
 
         self.directory.mkdir(parents=True, exist_ok=True)
         self._spool = Path(tempfile.mkdtemp(prefix=f"{IMAGES_FILE_NAME}.spool-", dir=self.directory))
@@ -87,8 +84,8 @@ class PredictionFilesWriter:
         numbers = np.concatenate([_to_embedding(embedding).ravel(), _to_features(features)])
 
         try:
-            with open(self._spool / f"{cell_id}.tif", "xb") as file:
-                tifffile.imwrite(file, counts)
+            with open(self._spool / f"{cell_id}{_IMAGE_SUFFIX}", "xb") as file:
+                file.write(_to_tiff_gz(counts))
         except FileExistsError:
             raise ValueError(f"cell {cell_id!r} was already written") from None
 
@@ -105,14 +102,16 @@ class PredictionFilesWriter:
         self._write_table(EMBEDDING_FILE_NAME, embedding.astype(np.float32), EMBEDDING_COLUMNS)
         self._write_table(FEATURES_FILE_NAME, features, FEATURE_NAMES)
 
-        with tarfile.open(self.directory / IMAGES_FILE_NAME, "w") as tar, ThreadPoolExecutor(self._threads) as pool:
-            for start in range(0, len(self._cell_ids), _PACKED_AT_ONCE):
-                paths = [self._spool / f"{cell_id}.tif" for cell_id in self._cell_ids[start:start + _PACKED_AT_ONCE]]
-                for path, data in zip(paths, pool.map(_compress, paths)):
-                    info = tarfile.TarInfo(path.stem + _IMAGE_SUFFIX)
-                    info.size = len(data)
-                    tar.addfile(info, io.BytesIO(data))
-                    path.unlink()
+        with tarfile.open(self.directory / IMAGES_FILE_NAME, "w") as tar:
+            for cell_id in self._cell_ids:
+                path = self._spool / f"{cell_id}{_IMAGE_SUFFIX}"
+                data = path.read_bytes()
+
+                info = tarfile.TarInfo(path.name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+                path.unlink()  # so the images never take twice their size
+
 
     def _write_table(self, file_name: str, values: Float32Array | Float64Array, columns: Sequence[str]) -> None:
         table = pd.DataFrame(values, columns=list(columns))
@@ -151,8 +150,10 @@ class PredictionFiles:
         return f"PredictionFiles(cells={len(self)})"
 
 
-def _compress(path: Path) -> bytes:
-    return gzip.compress(path.read_bytes(), compresslevel=6, mtime=0)
+def _to_tiff_gz(counts: CountArray) -> bytes:
+    buffer = io.BytesIO()
+    tifffile.imwrite(buffer, counts)
+    return gzip.compress(buffer.getvalue(), compresslevel=6, mtime=0)
 
 
 def _to_numpy(value: ArrayOrTensor | Sequence[float]) -> npt.NDArray[Any]:

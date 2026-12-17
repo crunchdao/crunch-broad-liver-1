@@ -161,3 +161,12 @@ def test_the_cell_ids_and_the_masks_are_enough(tmp_path: Path, prediction: Predi
     inside, outside = PredictionFiles(tmp_path).read_images(["a", "b"])
     np.testing.assert_array_equal(inside, prediction.image)
     assert not outside.any()
+
+
+def test_the_temporary_files_are_compressed(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:
+    with PredictionFilesWriter(tmp_path, infer_dataset) as writer:
+        for cell_id in infer_dataset.cell_ids:
+            writer.write(cell_id, *prediction)
+
+        sizes = [path.stat().st_size for path in tmp_path.rglob("*.tif.gz")]
+        assert len(sizes) == len(infer_dataset) and max(sizes) < prediction.image.nbytes / 4
