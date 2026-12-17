@@ -7,7 +7,7 @@ from scipy import ndimage
 from skimage import measure, morphology
 from skimage.filters import gaussian
 
-from crunch_broad_liver_1.constants import FEATURE_NAMES, MAXIMUM_COUNT
+from crunch_broad_liver_1._constants import FEATURE_NAMES, MAXIMUM_COUNT
 from crunch_broad_liver_1.feature_extraction._granularity import granularity
 from crunch_broad_liver_1.feature_extraction._pixel_classifier import PixelClassifier
 from crunch_broad_liver_1.feature_extraction._shapes import (
@@ -16,7 +16,7 @@ from crunch_broad_liver_1.feature_extraction._shapes import (
     object_areas,
     without_small_objects,
 )
-from crunch_broad_liver_1.interface import BoolArray, CountArray, Float32Array, Float64Array, IntArray
+from crunch_broad_liver_1._interface import BoolArray, CountArray, Float32Array, Float64Array, IntArray
 
 _PIXEL_SIZE = 0.29668813  # µm per pixel
 _PIXEL_AREA = _PIXEL_SIZE ** 2  # µm²

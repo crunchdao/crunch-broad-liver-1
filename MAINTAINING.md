@@ -13,7 +13,7 @@ The real cells (training features and scoring truth) were measured with this cod
 
 ## Code that exists twice
 
-`prediction.py` does the same work as the competition's `scoring/runner.py`, which cannot import this package: a submission may not install it. A change on one side goes to the other. The files written by both must stay byte-identical. `interface.py` describes the classes of `runner.py`.
+`_prediction.py` does the same work as the competition's `scoring/runner.py`, which cannot import this package: a submission may not install it. A change on one side goes to the other. The files written by both must stay byte-identical. `_interface.py` describes the classes of `runner.py`.
 
 ## No data loading
 
@@ -22,6 +22,10 @@ It is left out on purpose: after the model, it is the first thing participants a
 ## Why `vigra` and `fastfilters` are installed apart
 
 They are not on PyPI, and a package cannot tell pip to look in another index. CrunchDAO's builds are at `wheels.crunchdao.com`, and their [source code](https://github.com/crunchdao/unofficial-wheels/tree/master/packages) is on GitHub. The platform knows them, so a submission only needs the `feature-extraction` extra.
+
+## What is public
+
+What `crunch_broad_liver_1` exports, and the modules without a leading underscore. Those stay separate because of what they load: PyTorch and Transformers (`embedding`, `scoring`), matplotlib (`plots`), vigra and fastfilters (`feature_extraction`).
 
 ## Checks
 

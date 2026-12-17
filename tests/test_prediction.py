@@ -19,7 +19,7 @@ from crunch_broad_liver_1 import (
     PredictionFilesWriter,
     PredictionWriter,
 )
-from crunch_broad_liver_1.interface import BoolArray, CountArray, Float32Array, Float64Array
+from crunch_broad_liver_1._interface import BoolArray, CountArray, Float32Array, Float64Array
 
 
 class Prediction(NamedTuple):

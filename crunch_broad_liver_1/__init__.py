@@ -1,4 +1,4 @@
-from crunch_broad_liver_1.constants import (
+from crunch_broad_liver_1._constants import (
     CONDITION_NAMES,
     CROP_SIZE,
     EMBEDDING_SIZE,
@@ -8,8 +8,8 @@ from crunch_broad_liver_1.constants import (
     TARGET_CHANNEL_NAMES,
     TargetChannelName,
 )
-from crunch_broad_liver_1.interface import Cell, CellDataset, PredictionWriter, TrainingCell
-from crunch_broad_liver_1.prediction import PredictionFiles, PredictionFilesWriter
+from crunch_broad_liver_1._interface import Cell, CellDataset, CellMasks, PredictionWriter, TrainingCell
+from crunch_broad_liver_1._prediction import PredictionFiles, PredictionFilesWriter
 
 __all__ = [
     "CONDITION_NAMES",
@@ -21,6 +21,7 @@ __all__ = [
     "TARGET_CHANNEL_NAMES",
     "Cell",
     "CellDataset",
+    "CellMasks",
     "PredictionFiles",
     "PredictionFilesWriter",
     "PredictionWriter",

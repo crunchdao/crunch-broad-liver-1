@@ -21,7 +21,7 @@ from crunch_broad_liver_1 import (
     CellDataset,
     TrainingCell,
 )
-from crunch_broad_liver_1.interface import BoolArray, CellType_co, Float32Array
+from crunch_broad_liver_1._interface import BoolArray, CellType_co, Float32Array
 
 TRAINING_CELLS_PER_CONDITION = 4
 INFER_CELLS_PER_CONDITION = 1

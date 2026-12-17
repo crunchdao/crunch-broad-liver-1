@@ -10,8 +10,8 @@ import torch
 import torch.nn.functional as F
 import transformers
 
-from crunch_broad_liver_1.constants import TARGET_CHANNEL_NAMES, TargetChannelName
-from crunch_broad_liver_1.interface import BoolArray, Float32Array
+from crunch_broad_liver_1._constants import TARGET_CHANNEL_NAMES, TargetChannelName
+from crunch_broad_liver_1._interface import BoolArray, Float32Array
 
 _IMAGE_SIZE = 224
 _IMAGENET_MEAN = (0.485, 0.456, 0.406)

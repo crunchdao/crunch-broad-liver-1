@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
 
-from crunch_broad_liver_1.constants import (
+from crunch_broad_liver_1._constants import (
     CONDITION_NAMES,
     CROP_SIZE,
     FEATURE_NAMES,
@@ -22,7 +22,7 @@ from crunch_broad_liver_1.constants import (
     TargetChannelName,
 )
 from crunch_broad_liver_1.embedding import DinoEmbedder
-from crunch_broad_liver_1.interface import (
+from crunch_broad_liver_1._interface import (
     BoolArray,
     CellDataset,
     CountArray,
@@ -32,7 +32,7 @@ from crunch_broad_liver_1.interface import (
     IntArray,
     TrainingCell,
 )
-from crunch_broad_liver_1.prediction import PredictionFiles
+from crunch_broad_liver_1._prediction import PredictionFiles
 
 _CHUNK_SIZE = 128  # cells read and scored at a time
 _ZERO_IF_MISSING = ("Thr_LD_", "LD_Area", "Unmix_LD_", "NucLipid")  # no droplet means 0

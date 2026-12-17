@@ -5,7 +5,7 @@ import pytest
 
 from crunch_broad_liver_1 import FEATURE_NAMES, TARGET_CHANNEL_NAMES, Cell, CellDataset, TrainingCell
 from crunch_broad_liver_1.embedding import DinoEmbedder
-from crunch_broad_liver_1.interface import CountArray
+from crunch_broad_liver_1._interface import CountArray
 from crunch_broad_liver_1.scoring import (
     LocalScorer,
     PixelReference,

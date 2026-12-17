@@ -7,7 +7,7 @@ from types import TracebackType
 import numpy as np
 
 from crunch_broad_liver_1.feature_extraction._extractor import FeatureExtractor
-from crunch_broad_liver_1.interface import BoolArray, CountArray, Float64Array
+from crunch_broad_liver_1._interface import BoolArray, CountArray, Float64Array
 
 
 class FeatureExtractorPool:

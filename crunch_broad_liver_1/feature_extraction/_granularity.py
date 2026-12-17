@@ -2,7 +2,7 @@ import numpy as np
 from scipy import ndimage
 from skimage import morphology
 
-from crunch_broad_liver_1.interface import BoolArray, Float64Array, IntArray
+from crunch_broad_liver_1._interface import BoolArray, Float64Array, IntArray
 
 _SUBSAMPLING = 0.25
 _BACKGROUND_RADIUS = 10

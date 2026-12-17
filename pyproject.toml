@@ -58,6 +58,10 @@ include = ["crunch_broad_liver_1", "tests"]
 stubPath = "typings"
 venvPath = "."
 venv = ".venv"
+executionEnvironments = [
+    { root = "tests", extraPaths = ["."], reportPrivateUsage = false },
+    { root = "." },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

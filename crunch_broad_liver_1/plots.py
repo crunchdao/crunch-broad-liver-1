@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
 
-from crunch_broad_liver_1.constants import CONDITION_NAMES, INPUT_CHANNEL_NAMES, TARGET_CHANNEL_NAMES
-from crunch_broad_liver_1.interface import BoolArray, Cell, CellDataset, Float32Array, TrainingCell
+from crunch_broad_liver_1._constants import CONDITION_NAMES, INPUT_CHANNEL_NAMES, TARGET_CHANNEL_NAMES
+from crunch_broad_liver_1._interface import BoolArray, Cell, CellDataset, Float32Array, TrainingCell
 
 
 def is_full_crop(cell: Cell) -> bool:

@@ -7,7 +7,7 @@ import h5py
 import numpy as np
 import vigra
 
-from crunch_broad_liver_1.interface import BoolArray, Float32Array
+from crunch_broad_liver_1._interface import BoolArray, Float32Array
 
 _FORESTS = "PixelClassification/ClassifierForests"
 _WINDOW_SIZE = 3.5  # the filters are cut at that many standard deviations

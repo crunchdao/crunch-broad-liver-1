@@ -7,7 +7,7 @@ from skimage.feature import peak_local_max
 from skimage.filters import gaussian
 from skimage.segmentation import watershed
 
-from crunch_broad_liver_1.interface import BoolArray, Float32Array, Float64Array, IntArray
+from crunch_broad_liver_1._interface import BoolArray, Float32Array, Float64Array, IntArray
 
 
 class _Region(Protocol):

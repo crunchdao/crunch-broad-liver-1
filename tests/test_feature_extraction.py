@@ -8,7 +8,7 @@ import pytest
 from conftest import disk
 
 from crunch_broad_liver_1 import CROP_SIZE, FEATURE_NAMES
-from crunch_broad_liver_1.interface import BoolArray, CountArray
+from crunch_broad_liver_1._interface import BoolArray, CountArray
 
 pytest.importorskip("vigra", reason="needs vigra and fastfilters (Linux only)")
 pytest.importorskip("fastfilters", reason="needs vigra and fastfilters (Linux only)")

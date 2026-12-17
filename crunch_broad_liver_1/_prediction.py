@@ -15,8 +15,8 @@ import numpy.typing as npt
 import pandas as pd
 import tifffile
 
-from crunch_broad_liver_1.constants import CROP_SIZE, EMBEDDING_SIZE, FEATURE_NAMES, MAXIMUM_COUNT, TARGET_CHANNEL_NAMES
-from crunch_broad_liver_1.interface import ArrayOrTensor, CellMasks, CountArray, Float32Array, Float64Array
+from crunch_broad_liver_1._constants import CROP_SIZE, EMBEDDING_SIZE, FEATURE_NAMES, MAXIMUM_COUNT, TARGET_CHANNEL_NAMES
+from crunch_broad_liver_1._interface import ArrayOrTensor, CellMasks, CountArray, Float32Array, Float64Array
 
 if TYPE_CHECKING:
     import torch
