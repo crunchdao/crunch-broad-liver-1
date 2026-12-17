@@ -189,6 +189,14 @@ def test_a_model_can_go_a_little_out_of_range(tmp_path: Path, prediction: Predic
     assert (written[:, 60, 60:63] == 65535).all() and written[:, 0, 0].max() == 0
 
 
+def test_a_prediction_of_empty_images_gives_a_warning(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:
+    with pytest.warns(UserWarning, match="every image is 0"), PredictionFilesWriter(tmp_path, infer_dataset) as writer:
+        for cell_id in infer_dataset.cell_ids:
+            writer.write(cell_id, np.zeros_like(prediction.image), prediction.embedding, prediction.features)
+
+    assert len(PredictionFiles(tmp_path)) == len(infer_dataset)
+
+
 def test_the_temporary_files_are_compressed(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:
     with PredictionFilesWriter(tmp_path, infer_dataset) as writer:
         for cell_id in infer_dataset.cell_ids:

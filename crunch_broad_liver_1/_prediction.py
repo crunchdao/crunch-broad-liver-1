@@ -4,6 +4,7 @@ import os
 import shutil
 import tarfile
 import tempfile
+import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import TracebackType
@@ -103,16 +104,21 @@ class PredictionFilesWriter:
         self._write_table(EMBEDDING_FILE_NAME, embedding.astype(np.float32), EMBEDDING_COLUMNS)
         self._write_table(FEATURES_FILE_NAME, features, FEATURE_NAMES)
 
+        empty = _to_tiff_gz(np.zeros(_IMAGE_SHAPE, np.uint16))
+        empty_count = 0
         with tarfile.open(self.directory / IMAGES_FILE_NAME, "w") as tar:
             for cell_id in self._cell_ids:
                 path = self._spool / f"{cell_id}{_IMAGE_SUFFIX}"
                 data = path.read_bytes()
+                empty_count += data == empty
 
                 info = tarfile.TarInfo(path.name)
                 info.size = len(data)
                 tar.addfile(info, io.BytesIO(data))
                 path.unlink()  # so the images never take twice their size
 
+        if empty_count and empty_count == len(self._cell_ids):
+            warnings.warn("every image is 0: were decimal numbers converted to uint16 without multiplying them by 65535?", stacklevel=3)
 
     def _write_table(self, file_name: str, values: Float32Array | Float64Array, columns: Sequence[str]) -> None:
         table = pd.DataFrame(values, columns=list(columns))
