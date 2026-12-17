@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crunch-broad-liver-1"
-version = "0.1.0"
+version = "0.1.1"
 description = "Types, prediction files, features and local scoring of the Metabolic Liver Disease ML Competition, Part 1"
 readme = "README.md"
 license = "MIT"
