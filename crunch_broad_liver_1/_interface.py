@@ -153,6 +153,6 @@ class PredictionWriter(Protocol):
           others. Infinite values are refused.
 
         Raises `KeyError` for a cell that is not to infer, and `ValueError` or `TypeError` for a cell written twice, a wrong
-        shape or a wrong unit.
+        shape or a clearly wrong unit. An image that only looks like it is in the wrong unit gives a warning, and is written.
         """
         ...

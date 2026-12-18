@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 import pytest
 import torch
@@ -20,6 +21,7 @@ from crunch_broad_liver_1 import (
     PredictionWriter,
 )
 from crunch_broad_liver_1._interface import BoolArray, CountArray, Float32Array, Float64Array
+from crunch_broad_liver_1._units import UnitWarning
 
 
 class Prediction(NamedTuple):
@@ -98,8 +100,6 @@ def test_every_form_gives_the_same_prediction(
     ({"image": np.full((2, CROP_SIZE, CROP_SIZE), np.nan)}, ValueError, "image contains NaN"),
     ({"image": np.full((2, CROP_SIZE, CROP_SIZE), 900.0)}, ValueError, "from 900 to 900.*raw counts"),
     ({"image": np.full((2, CROP_SIZE, CROP_SIZE), -3.0)}, ValueError, "from -3 to -3"),
-    ({"image": np.full((2, CROP_SIZE, CROP_SIZE), 0.02 / 65535)}, ValueError, "65535 twice"),
-    ({"image": np.ones((2, CROP_SIZE, CROP_SIZE), np.uint16)}, ValueError, "only 0 and 1"),
     ({"embedding": np.zeros(768)}, ValueError, "embedding of shape"),
     ({"embedding": np.full((2, EMBEDDING_SIZE), np.nan)}, ValueError, "embedding contains NaN"),
     ({"embedding": {"BODIPY": np.zeros(EMBEDDING_SIZE)}}, ValueError, "embedding keys"),
@@ -128,11 +128,36 @@ def test_an_invalid_cell_is_refused_and_can_be_written_again(
         writer.write(infer_dataset.cell_ids[1], *prediction)
 
 
-def test_nothing_is_kept_when_cells_are_missing(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:
-    with pytest.raises(ValueError, match="1 cells were not written"), PredictionFilesWriter(tmp_path, infer_dataset) as writer:
-        writer.write(infer_dataset.cell_ids[0], *prediction)
+@pytest.mark.parametrize(("image", "message"), [
+    (np.full((2, CROP_SIZE, CROP_SIZE), 0.02 / 65535), "65535 twice"),
+    (np.ones((2, CROP_SIZE, CROP_SIZE), np.uint16), "only 0 and 1"),
+])
+def test_an_image_that_looks_in_the_wrong_unit_is_written_with_a_warning(
+    tmp_path: Path,
+    infer_dataset: CellDataset[Cell],
+    prediction: Prediction,
+    image: npt.NDArray[Any],
+    message: str,
+) -> None:
+    with PredictionFilesWriter(tmp_path, infer_dataset) as writer:
+        with pytest.warns(UnitWarning, match=message):
+            writer.write(infer_dataset.cell_ids[0], image, prediction.embedding, prediction.features)
 
-    assert not list(tmp_path.iterdir())
+        for cell_id in infer_dataset.cell_ids[1:]:
+            writer.write(cell_id, *prediction)
+
+    assert len(PredictionFiles(tmp_path)) == len(infer_dataset)
+
+
+def test_the_cells_written_are_kept_when_others_are_missing(tmp_path: Path, infer_dataset: CellDataset[Cell], prediction: Prediction) -> None:
+    with pytest.warns(UserWarning, match=f"{len(infer_dataset) - 1} of {len(infer_dataset)} cells were not written"):
+        with PredictionFilesWriter(tmp_path, infer_dataset) as writer:
+            writer.write(infer_dataset.cell_ids[0], *prediction)
+
+    files = PredictionFiles(tmp_path)
+    assert files.cell_ids == [infer_dataset.cell_ids[0]]
+    assert list(files.embeddings.index) == list(files.features.index) == [infer_dataset.cell_ids[0]]
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["prediction_embedding.parquet", "prediction_features.parquet", "prediction_images.tar"]
 
 
 def test_nothing_is_kept_after_an_error(tmp_path: Path, infer_dataset: CellDataset[Cell]) -> None:

@@ -40,8 +40,9 @@ class PredictionFilesWriter:
             for cell in infer_dataset:
                 prediction_writer.write(cell.cell_id, image, embedding, features)
 
-    The cells are stored in a temporary directory next to the files, which appear when the block ends: every cell must
-    then be written. If the block fails, nothing is kept. `write()` can be called from several processes.
+    The cells are stored in a temporary directory next to the files, which appear when the block ends. A cell that was
+    not written is reported then, and the files are written without it: the platform refuses them, but nothing written
+    is lost. If the block fails, nothing is kept. `write()` can be called from several processes.
 
     `dataset` is the dataset of the cells to infer, or any object with its `cell_ids` and `cell_mask(cell_id)`.
     """
@@ -96,18 +97,25 @@ class PredictionFilesWriter:
 
     def _pack(self) -> None:
         written = {path.stem for path in self._spool.glob("*.bin")}
+        cell_ids = [cell_id for cell_id in self._cell_ids if cell_id in written]
         if missing := sorted(self._expected - written):
-            raise ValueError(f"{len(missing)} cells were not written, for example {missing[:3]}")
+            warnings.warn(
+                f"{len(missing)} of {len(self._cell_ids)} cells were not written, for example {missing[:3]}: "
+                "the files are written without them, and the platform will refuse them",
+                stacklevel=3,
+            )
 
-        numbers = np.stack([np.fromfile(self._spool / f"{cell_id}.bin", dtype="<f8") for cell_id in self._cell_ids])
+        numbers = np.zeros((len(cell_ids), len(EMBEDDING_COLUMNS) + len(FEATURE_NAMES)))
+        for row, cell_id in enumerate(cell_ids):
+            numbers[row] = np.fromfile(self._spool / f"{cell_id}.bin", dtype="<f8")
         embedding, features = np.split(numbers, [len(EMBEDDING_COLUMNS)], axis=1)
-        self._write_table(EMBEDDING_FILE_NAME, embedding.astype(np.float32), EMBEDDING_COLUMNS)
-        self._write_table(FEATURES_FILE_NAME, features, FEATURE_NAMES)
+        self._write_table(EMBEDDING_FILE_NAME, cell_ids, embedding.astype(np.float32), EMBEDDING_COLUMNS)
+        self._write_table(FEATURES_FILE_NAME, cell_ids, features, FEATURE_NAMES)
 
         empty = _to_tiff_gz(np.zeros(_IMAGE_SHAPE, np.uint16))
         empty_count = 0
         with tarfile.open(self.directory / IMAGES_FILE_NAME, "w") as tar:
-            for cell_id in self._cell_ids:
+            for cell_id in cell_ids:
                 path = self._spool / f"{cell_id}{_IMAGE_SUFFIX}"
                 data = path.read_bytes()
                 empty_count += data == empty
@@ -117,12 +125,12 @@ class PredictionFilesWriter:
                 tar.addfile(info, io.BytesIO(data))
                 path.unlink()  # so the images never take twice their size
 
-        if empty_count and empty_count == len(self._cell_ids):
+        if empty_count and empty_count == len(cell_ids):
             warnings.warn("every image is 0: were decimal numbers converted to uint16 without multiplying them by 65535?", stacklevel=3)
 
-    def _write_table(self, file_name: str, values: Float32Array | Float64Array, columns: Sequence[str]) -> None:
+    def _write_table(self, file_name: str, cell_ids: Sequence[str], values: Float32Array | Float64Array, columns: Sequence[str]) -> None:
         table = pd.DataFrame(values, columns=list(columns))
-        table.insert(0, "cell_id", self._cell_ids)
+        table.insert(0, "cell_id", list(cell_ids))
         table.to_parquet(self.directory / file_name, index=False)
 
 

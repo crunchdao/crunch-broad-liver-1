@@ -1,5 +1,10 @@
-"""Catches images in the wrong unit, which would be scored without any other sign than a bad score."""
+"""Catches images in the wrong unit, which would be scored without any other sign than a bad score.
 
+An image that is clearly in the wrong unit is refused. One that only looks like it (a dark cell can) gives a warning,
+shown once: stopping a long run on one cell would cost more than it saves.
+"""
+
+import warnings
 from typing import Any
 
 import numpy as np
@@ -11,6 +16,10 @@ from crunch_broad_liver_1._constants import MAXIMUM_COUNT
 # pixels are beyond these limits, the unit is wrong
 _LOWEST, _HIGHEST = -1.0, 2.0
 _ALLOWED_SHARE = 0.01
+
+
+class UnitWarning(UserWarning):
+    """An image that looks like it is in the wrong unit. It is still used."""
 
 
 def check_decimals(values: npt.NDArray[Any]) -> None:
@@ -26,9 +35,12 @@ def check_decimals(values: npt.NDArray[Any]) -> None:
         )
 
     if 0 < max(-low, high) < 0.5 / MAXIMUM_COUNT:
-        raise ValueError(
-            f"image with values up to {high:.3g}, which all round to 0: decimal numbers must be in counts / {MAXIMUM_COUNT}. "
-            f"Were they divided by {MAXIMUM_COUNT} twice?"
+        # a fixed message, so that Python shows it once and not for every cell
+        warnings.warn(
+            f"an image has values that all round to 0: decimal numbers must be in counts / {MAXIMUM_COUNT}. "
+            f"Were they divided by {MAXIMUM_COUNT} twice? It is written as it is",
+            UnitWarning,
+            stacklevel=3,
         )
 
 
@@ -41,4 +53,9 @@ def check_counts(values: npt.NDArray[Any]) -> None:
         )
 
     if values.size and values.max() == 1:
-        raise ValueError(f"images with only 0 and 1: raw counts go up to {MAXIMUM_COUNT}. Multiply by {MAXIMUM_COUNT} before converting to uint16")
+        warnings.warn(
+            f"an image has only 0 and 1: raw counts go up to {MAXIMUM_COUNT}. "
+            f"Were decimal numbers converted to uint16 without multiplying them by {MAXIMUM_COUNT}? It is used as it is",
+            UnitWarning,
+            stacklevel=3,
+        )
