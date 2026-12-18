@@ -1,6 +1,6 @@
 # crunch-broad-liver-1
 
-Tools for Part 1 of the [Metabolic Liver Disease Machine Learning Competition](https://hub.crunchdao.com/competitions/broad-liver-1), run by CrunchDAO and the Eric and Wendy Schmidt Center at the Broad Institute:
+Tools for Part 1 of the [Metabolic Liver Disease Machine Learning Competition](https://hub.crunchdao.com/competitions/broad-liver-1), run by Crunch and the Eric and Wendy Schmidt Center at the Broad Institute:
 
 - compute the DINOv2 embeddings and the 23 handcrafted features of your predictions, as the organizers compute the real ones;
 - write the three files of a prediction;
@@ -17,7 +17,7 @@ pip install crunch-broad-liver-1
 
 Measuring the handcrafted features needs two more packages, `vigra` and `fastfilters`, that are not on PyPI. The rest works without them.
 
-**On Linux** (Colab and Kaggle included), use [CrunchDAO's builds](https://github.com/crunchdao/unofficial-wheels/tree/master/packages):
+**On Linux** (Colab and Kaggle included), use [Crunch's builds](https://github.com/crunchdao/unofficial-wheels/tree/master/packages):
 
 ```bash
 pip install --no-deps --index-url https://wheels.crunchdao.com/simple vigra==1.12.3 fastfilters==0.3.post5

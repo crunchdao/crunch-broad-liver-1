@@ -21,7 +21,7 @@ It is left out on purpose: after the model, it is the first thing participants a
 
 ## Why `vigra` and `fastfilters` are installed apart
 
-They are not on PyPI, and a package cannot tell pip to look in another index. CrunchDAO's builds are at `wheels.crunchdao.com`, and their [source code](https://github.com/crunchdao/unofficial-wheels/tree/master/packages) is on GitHub. The platform knows them, so a submission only needs the `feature-extraction` extra.
+They are not on PyPI, and a package cannot tell pip to look in another index. Crunch's builds are at `wheels.crunchdao.com`, and their [source code](https://github.com/crunchdao/unofficial-wheels/tree/master/packages) is on GitHub. The platform knows them, so a submission only needs the `feature-extraction` extra.
 
 conda has both for Mac and Windows, but without the metadata of pip: with the extra, pip would look for them on PyPI and fail. Hence the installation without it.
 
