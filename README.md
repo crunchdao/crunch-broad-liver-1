@@ -59,6 +59,16 @@ def infer(dataset: CellDataset[Cell], prediction_writer: PredictionWriter, model
 
 A dataset of your own works with the rest of the package if it has the same attributes: subclass `CellDataset` to be told which ones are missing. Its cells can be any objects with the attributes of `Cell` or `TrainingCell`: a `NamedTuple` is a good choice, because a PyTorch `DataLoader` can stack it. `dataset.wells_directory` is where the wells files are, also in the cloud.
 
+Cutting the crops is often slower than a training step on a GPU. `ThreadedCellDataset` reads the cells of each batch with several threads, and gives the same batches in the same order:
+
+```python
+from crunch_broad_liver_1 import ThreadedCellDataset
+
+loader = torch.utils.data.DataLoader(ThreadedCellDataset(dataset, threads=4), batch_size=64, shuffle=True)
+```
+
+The wrapped dataset must allow reading from several threads at once: the platform's datasets do.
+
 ## Embed and measure your predictions
 
 ```python

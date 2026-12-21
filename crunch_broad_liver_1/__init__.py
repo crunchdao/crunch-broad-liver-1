@@ -11,6 +11,7 @@ from crunch_broad_liver_1._constants import (
 )
 from crunch_broad_liver_1._interface import Cell, CellDataset, CellMasks, PredictionWriter, TrainingCell
 from crunch_broad_liver_1._prediction import PredictionFiles, PredictionFilesWriter
+from crunch_broad_liver_1._threaded import ThreadedCellDataset
 
 __all__ = [
     "CONDITION_NAMES",
@@ -28,5 +29,6 @@ __all__ = [
     "PredictionFilesWriter",
     "PredictionWriter",
     "TargetChannelName",
+    "ThreadedCellDataset",
     "TrainingCell",
 ]
