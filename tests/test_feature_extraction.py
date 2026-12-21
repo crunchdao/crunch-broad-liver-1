@@ -1,8 +1,13 @@
 """The feature code must never change its results: the real cells were measured with it."""
 
+import multiprocessing
+import os
+import signal
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import numpy as np
 import pytest
@@ -156,3 +161,30 @@ def test_decimal_images_are_refused(extractor: FeatureExtractor) -> None:
 def test_a_pool_refuses_a_wrong_path(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="lipid-droplets.ilp"):
         FeatureExtractorPool(tmp_path)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="needs fork")
+def test_the_processes_start_with_the_pool(models_directory: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Before a model is loaded on the GPU, not at the first batch."""
+    monkeypatch.setattr("crunch_broad_liver_1.feature_extraction._pool._START_METHOD", "fork")
+
+    with FeatureExtractorPool(models_directory, processes=2):
+        assert len(multiprocessing.active_children()) == 2
+
+
+def _killed(*arguments: object) -> NoReturn:
+    if sys.platform == "linux":
+        os.kill(os.getpid(), signal.SIGKILL)  # as the kernel does when the memory runs out
+    raise AssertionError("unreachable")
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="needs fork, to replace the function in the processes")
+def test_a_killed_process_raises_instead_of_waiting(models_directory: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("crunch_broad_liver_1.feature_extraction._pool._START_METHOD", "fork")
+    monkeypatch.setattr("crunch_broad_liver_1.feature_extraction._pool._measure", _killed)
+    image, cell_mask, nucleus_mask = make_cell()
+
+    with ThreadPoolExecutor(1) as waiting, FeatureExtractorPool(models_directory, processes=2) as pool:
+        measuring = waiting.submit(pool.measure, image[None], cell_mask[None], nucleus_mask[None])
+        with pytest.raises(BrokenProcessPool, match="ran out of memory"):
+            measuring.result(timeout=60)

@@ -84,7 +84,7 @@ with FeatureExtractorPool("data/feature-models") as feature_extractor:
     features = feature_extractor.measure(images, cell_masks, nucleus_masks)  # [N, 23]
 ```
 
-The images and the masks are NumPy arrays, not tensors. Measuring a cell takes about a quarter of a second per process. On Mac and Windows, a script must do this under `if __name__ == "__main__":`, because of the pool; a notebook does not need to.
+The images and the masks are NumPy arrays, not tensors. Measuring a cell takes about a quarter of a second per process. If a process is killed, for example when the machine runs out of memory, `measure()` raises `BrokenProcessPool` instead of waiting forever. On Mac and Windows, a script must do this under `if __name__ == "__main__":`, because of the pool; a notebook does not need to.
 
 Both directories are in the competition data, not in this package: the rules of the competition apply to them. In a code submission, use the paths that `infer()` receives, `dino_directory_path` and `feature_models_directory_path`.
 
